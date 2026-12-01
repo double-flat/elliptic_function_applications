@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="単振り子、弾性棒、KdVソリトンの厳密解を体験できるシミュレーター">
+  <title>楕円関数の数値計算を活用したシミュレータ</title>
+  <style>
+    /* ページ全体で共有する色、文字、余白の基本設定。 */
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111b2c;--line:#26344b;--muted:#9baac0;--text:#eef4ff;--cyan:#62d8e8;--amber:#ffbd69;--green:#a8e6cf;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;font-family:Inter,"Noto Sans JP",system-ui,sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3552 0,transparent 55%),var(--bg);color:var(--text);min-width:320px}button,input{font:inherit}.app{max-width:1440px;margin:auto;padding:28px clamp(16px,3vw,44px) 38px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #53748c;border-radius:13px;display:grid;place-items:center;color:var(--cyan);font-size:25px;background:#122238}.eyebrow{font:11px var(--mono);letter-spacing:.17em;color:var(--cyan);text-transform:uppercase}.title{font-size:19px;font-weight:650;margin-top:3px}.live{display:flex;align-items:center;gap:8px;font-size:13px;color:#bad2dc}.dot{width:8px;height:8px;border-radius:50%;background:#71dfb0;box-shadow:0 0 10px #71dfb088}.intro{margin:0 0 22px}.intro h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.04em;margin:0 0 8px}.intro p{color:var(--muted);margin:0;line-height:1.7;font-size:15px}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.75fr);gap:18px}.panel{border:1px solid var(--line);background:linear-gradient(150deg,#131f32f2,#0f1929f2);border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #03081240}.panel-head{height:55px;display:flex;justify-content:space-between;align-items:center;padding:0 19px;border-bottom:1px solid var(--line)}.panel-label{font:11px var(--mono);color:#a8bbcf;letter-spacing:.12em}.grab-hint{font-size:12px;color:var(--muted)}.stage{position:relative;height:clamp(350px,48vw,560px);background:radial-gradient(ellipse at 50% 82%,#142840 0,transparent 52%),linear-gradient(180deg,#0d1726,#0d1828)}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}.stage-note{position:absolute;left:18px;bottom:14px;color:#8093aa;font-size:12px;pointer-events:none}.readouts{display:flex;gap:24px;position:absolute;top:16px;left:20px;pointer-events:none}.readout small{display:block;color:#91a3ba;font:10px var(--mono);letter-spacing:.08em;margin-bottom:5px}.readout strong{font:18px var(--mono);font-weight:500}.scene-legend{position:absolute;right:18px;top:16px;display:flex;gap:13px;color:#aebdd0;font-size:11px;pointer-events:none}.scene-legend span{display:flex;align-items:center;gap:6px}.scene-legend i{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px #62d8e866}.scene-legend i.amber{background:var(--amber);box-shadow:0 0 8px #ffbd6966}.side{display:flex;flex-direction:column;gap:18px}.controls{padding:18px 19px 20px}.section-title{font-size:14px;font-weight:650;margin:0 0 18px}.range-head{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px}.range-head label{font-size:13px;color:#c5d1e0}.range-head output{font:13px var(--mono);color:var(--cyan)}input[type=range]{width:100%;accent-color:var(--cyan);height:5px;cursor:pointer}.minmax{display:flex;justify-content:space-between;color:#72849a;font:10px var(--mono);margin-top:2px}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}.btn{border:1px solid #35475e;background:#18263a;border-radius:10px;color:var(--text);padding:10px 12px;cursor:pointer;font-size:13px}.btn:hover{background:#20344d}.btn.primary{border-color:#327b8b;background:#164451;color:#b8f5f6}.btn:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.formula{padding:17px 19px 19px}.formula-box{padding:13px 14px;background:#0b1421;border:1px solid #21344a;border-radius:11px;margin-top:10px}.formula-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-bottom:9px}.swatch{width:8px;height:8px;border-radius:50%;background:var(--cyan)}.swatch.amber{background:var(--amber)}.math{font:15px var(--mono);color:#dce8f7;letter-spacing:-.03em;overflow-wrap:anywhere}.math em{font-style:normal;color:var(--cyan)}.formula p{color:#91a3ba;font-size:11px;line-height:1.6;margin:9px 0 0}.chart-panel{margin-top:18px}.chart-wrap{padding:8px 18px 12px}.chart{height:200px;width:100%;display:block}.legend{display:flex;gap:18px;padding:0 3px 9px;color:#b5c3d4;font-size:12px}.legend span{display:flex;align-items:center;gap:7px}.legend i{width:17px;height:2px;background:var(--cyan)}.legend i.amber{background:var(--amber);border-top:1px dashed var(--amber);height:0}.footer{display:flex;justify-content:space-between;gap:16px;padding:14px 19px;border-top:1px solid var(--line);font-size:11px;color:#91a3ba}.footer b{font:11px var(--mono);color:#c9d7e7;font-weight:500}.footer a{color:var(--cyan);text-decoration:none}.footer a:hover{text-decoration:underline}.tag{border:1px solid #294056;border-radius:6px;padding:4px 7px;color:#a8bed4;font:10px var(--mono)}
+    .tabs{display:flex;gap:8px;margin:0 0 22px;border-bottom:1px solid var(--line)}.tab{border:1px solid transparent;border-bottom:0;background:transparent;color:var(--muted);padding:11px 17px;border-radius:10px 10px 0 0;cursor:pointer}.tab[aria-selected="true"]{background:#142338;border-color:var(--line);color:var(--cyan)}.tab:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.hidden{display:none!important}.rod-stage{height:clamp(350px,48vw,560px)}.rod-stage .stage-note{left:auto;right:18px}.rod-help{color:var(--muted);font-size:12px;line-height:1.65}.rod-stats{font:13px var(--mono);color:var(--cyan);margin-top:14px}.kdv-stage{height:clamp(350px,48vw,560px)}.kdv-canvas{width:100%;height:100%;display:block}.kdv-readout{position:absolute;top:16px;left:20px;display:flex;gap:22px;color:#dce8f7;font:13px var(--mono);pointer-events:none}.kdv-readout small{display:block;color:#91a3ba;font:10px var(--mono);margin-bottom:5px}.kdv-help{color:var(--muted);font-size:12px;line-height:1.65}
+    /* タブ切り替えと弾性棒専用の表示。 */
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.stage{height:440px}}
+    /* 狭い画面では余白と文字を調整し、操作パネルを縦に並べる。 */
+    @media(max-width:580px){.app{padding-top:18px}.top{margin-bottom:19px}.live{font-size:11px}.intro{margin-bottom:17px}.side{grid-template-columns:1fr}.stage{height:390px}.readouts{gap:14px}.readout strong{font-size:15px}.scene-legend{top:58px;right:14px}.grab-hint{font-size:11px}.footer{flex-direction:column}.chart{height:180px}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header class="top"><div class="brand"><div class="mark" aria-hidden="true">∿</div><div><div class="eyebrow">楕円関数とその数値計算</div><div class="title">楕円関数の数値計算を活用したシミュレータ</div></div></div><div class="live"><span class="dot"></span></div></header>
+  <!-- タブはページ遷移をせず、2つのシミュレーター表示を切り替える。 -->
+  <nav class="tabs" role="tablist" aria-label="シミュレーター"><button class="tab" id="tab-pendulum" role="tab" aria-selected="true" aria-controls="pendulum-view">単振り子</button><button class="tab" id="tab-rod" role="tab" aria-selected="false" aria-controls="rod-view">弾性棒</button><button class="tab" id="tab-kdv" role="tab" aria-selected="false" aria-controls="kdv-view">KdVソリトン</button></nav>
+  <!-- 単振り子: 動画表示、パラメータ、厳密解と近似解の比較。 -->
+  <div id="pendulum-view" role="tabpanel" aria-labelledby="tab-pendulum">
+  <section class="intro"><h1>単振り子</h1><p>重りをドラッグして初期角度を設定。Jacobi 楕円関数による厳密解と、微小振動近似のずれをリアルタイムで観察できます。</p></section>
+  <div class="layout">
+    <section class="panel"><div class="panel-head"><span class="panel-label">PENDULUM MOTION VIEW</span><span class="grab-hint">● 重りをドラッグして初期角度を設定</span></div><div class="stage"><canvas id="scene" aria-label="振り子シミュレーション。青緑の重りは厳密解、オレンジの点は微小振動近似の予測位置です" role="img"></canvas><div class="readouts"><div class="readout"><small>INITIAL ANGLE</small><strong id="angleRead">45.0°</strong></div><div class="readout"><small>TIME</small><strong id="timeRead">0.00 s</strong></div></div><div class="scene-legend"><span><i></i>厳密解</span><span><i class="amber"></i>微小振動近似解</span></div><div class="stage-note">左右 ±179.5°まで指定可能</div></div></section>
+    <aside class="side">
+      <section class="panel controls"><h2 class="section-title">パラメータ</h2><div class="range-head"><label for="length">糸の長さ</label><output id="lengthOut">1.00 m</output></div><input id="length" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="糸の長さ"><div class="minmax"><span>0.50 m</span><span>2.00 m</span></div><div class="range-head"><label for="gravity">重力加速度</label><output id="gravityOut">9.81 m/s²</output></div><input id="gravity" type="range" min="1" max="20" step="0.01" value="9.81" aria-label="重力加速度"><div class="minmax"><span>1.00 m/s²</span><span>20.00 m/s²</span></div><div class="buttons"><button class="btn primary" id="play">Ⅱ　 一時停止</button><button class="btn" id="reset">↺　初期状態へ</button></div></section>
+      <section class="panel formula"><h2 class="section-title">運動のモデル</h2><div class="formula-box"><div class="formula-label"><i class="swatch"></i>Jacobi楕円関数を用いた厳密解</div><div class="math">sin(θ/2) = <em>k · sn(K − ωt| m)</em></div><p>振幅を保った非線形運動。sn の母数 m は初期角度から決まり、周期も振幅に応じて変化します。</p></div><div class="formula-box"><div class="formula-label"><i class="swatch amber"></i>微小振動近似</div><div class="math">θ(t) = θ₀ cos(<em>ω₀t</em>)</div><p>sin θ ≈ θ と置いた調和振動。振幅が小さいとき厳密解によく一致する。</p></div></section>
+    </aside>
+  </div>
+  <section class="panel chart-panel"><div class="panel-head"><span class="panel-label">ANGLE / TIME</span><span class="tag">θ [deg] · t [s]</span></div><div class="chart-wrap"><div class="legend"><span><i></i>厳密解</span><span><i class="amber"></i>微小振動近似</span></div><canvas class="chart" id="chart" aria-label="厳密解と微小振動近似の角度と時間のグラフ"></canvas></div><div class="footer"><span>理論周期　厳密 <b id="periodExact">—</b>　·　近似 <b id="periodApprox">—</b></span><span>θ(0) はドラッグ位置から決定 · 初速度 0</span></div></section>
+  </div>
+  <!-- 弾性棒: 固定端を下に置き、自由端に合う平衡形状を表示する。 -->
+  <div id="rod-view" class="hidden" role="tabpanel" aria-labelledby="tab-rod">
+    <section class="intro"><h1>弾性棒の曲げ</h1><p>伸びない一様な細い棒の平面内曲げ形状を表示します。</p></section>
+    <div class="layout"><section class="panel"><div class="panel-head"><span class="panel-label">PLANAR ELASTICA</span><span class="grab-hint">● 右端を左右にドラッグして d を変更</span></div><div class="stage rod-stage"><canvas id="rodScene" aria-label="両端の接線角を0に固定した弾性棒。右端をドラッグして端点間隔を変更できます" role="img"></canvas><div class="stage-note">左端：(0, 0) · 右端：(d, 0) · θ は x 軸正方向から測定</div></div></section>
+    <aside class="side"><section class="panel controls"><h2 class="section-title">棒のパラメータ</h2><div class="range-head"><label for="rodLength">棒の長さ</label><output id="rodLengthOut">1.80 m</output></div><input id="rodLength" type="range" min="0.65" max="3" step="0.01" value="1.8"><div class="minmax"><span>0.65 m</span><span>3.00 m</span></div><p class="rod-help">右端を左右にドラッグして端点間隔 d を変えます。角度 θ は x 軸正方向から測り、θ(0) = θ(L) = 0 とします。棒の伸び、重力、自己接触は扱いません。</p><div class="rod-stats" id="rodStats" aria-live="polite">曲げ形状を計算中…</div></section><section class="panel formula"><h2 class="section-title">モデル</h2><div class="formula-box"><div class="formula-label"><i class="swatch"></i>Euler elastica の対称解</div><div class="math">θ(s) = 2 asin[k sn(4K(k)s/L | k²)]</div><p>θ は x 軸正方向から測定します。d/L = 2E(k)/K(k) − 1 となる k を選び、端点 (0, 0), (d, 0) と両端角 θ(0) = θ(L) = 0 を満たす上向きの解を表示します。</p></div></section></aside></div>
+  </div>
+  <!-- KdV: sech²型1ソリトンの解析式を各位置で直接評価する。 -->
+  <div id="kdv-view" class="hidden" role="tabpanel" aria-labelledby="tab-kdv">
+    <section class="intro"><h1>KdV波</h1><p>1ソリトンと周期的なcnoidal waveを切り替えて表示できます．</p></section>
+    <div class="layout"><section class="panel"><div class="panel-head"><span class="panel-label" id="kdvViewLabel">KORTEWEG–DE VRIES · ONE SOLITON</span><span class="grab-hint">● 波の頂点をドラッグして初期位置を設定</span></div><div class="stage kdv-stage"><canvas class="kdv-canvas" id="kdvScene" aria-label="KdV方程式の厳密波形" role="img"></canvas><div class="kdv-readout"><div><small>TIME</small><span id="kdvTimeRead">0.00</span> s</div><div><small>PHASE CENTER</small><span id="kdvCenterRead">0.00</span></div><div><small>PEAK</small><span id="kdvAmpRead">1.00</span></div></div><div class="stage-note">空間範囲 x ∈ [−10, 10]</div></div></section>
+    <aside class="side"><section class="panel controls"><h2 class="section-title">波の種類</h2><div class="buttons"><button class="btn primary" id="kdvSolitonMode" aria-pressed="true">1ソリトン</button><button class="btn" id="kdvCnoidMode" aria-pressed="false">cnoidal wave</button></div><div id="kdvSolitonControls"><h2 class="section-title" style="margin-top:20px">ソリトンのパラメータ</h2><div class="range-head"><label for="kdvSpeed">伝播速度 c</label><output id="kdvSpeedOut">1.00</output></div><input id="kdvSpeed" type="range" min="0.4" max="4" step="0.05" value="1"><div class="minmax"><span>0.40</span><span>4.00</span></div><p class="kdv-help">速度 c に応じて振幅と幅が決まります。</p></div><div id="kdvCnoidControls" class="hidden"><h2 class="section-title" style="margin-top:20px">cnoidal wave のパラメータ</h2><div class="range-head"><label for="kdvModulus">楕円関数の母数 m</label><output id="kdvModulusOut">0.80</output></div><input id="kdvModulus" type="range" min="0.1" max="0.98" step="0.01" value="0.8"><div class="minmax"><span>0.10</span><span>0.98</span></div><div class="range-head"><label for="kdvWaveNumber">波数 q</label><output id="kdvWaveNumberOut">0.80</output></div><input id="kdvWaveNumber" type="range" min="0.4" max="1.4" step="0.05" value="0.8"><div class="minmax"><span>0.40</span><span>1.40</span></div><div class="range-head"><label for="kdvMean">背景値 A</label><output id="kdvMeanOut">0.50</output></div><input id="kdvMean" type="range" min="-0.5" max="1.5" step="0.05" value="0.5"><div class="minmax"><span>−0.50</span><span>1.50</span></div><p class="kdv-help">周期は 2K(m)/q、位相速度は 6A + 4(2m−1)q² です。</p></div><div class="buttons"><button class="btn primary" id="kdvPlay">Ⅱ　 一時停止</button><button class="btn" id="kdvReset">↺　初期状態へ</button></div></section><section class="panel formula"><h2 class="section-title">厳密解</h2><div class="formula-box"><div class="formula-label"><i class="swatch"></i>標準形 KdV 方程式</div><div class="math">uₜ + 6u uₓ + uₓₓₓ = 0</div><p class="math" id="kdvEquation">u = (c/2) sech²[(√c/2)(x − ct − x₀)]</p></div></section></aside></div>
+  </div>
+</main>
+<script>
+(()=>{
+  // タブ切り替え。弾性棒は非表示の間キャンバス寸法を取れないため、表示時に描画する。
+  document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===tab)));document.querySelector('#pendulum-view').classList.toggle('hidden',tab.id!=='tab-pendulum');document.querySelector('#rod-view').classList.toggle('hidden',tab.id!=='tab-rod');document.querySelector('#kdv-view').classList.toggle('hidden',tab.id!=='tab-kdv');if(tab.id==='tab-rod')drawRod();if(tab.id==='tab-kdv')drawKdv()}));
+  const scene=document.querySelector('#scene'),ctx=scene.getContext('2d'),chart=document.querySelector('#chart'),cx=chart.getContext('2d');
+  const $=s=>document.querySelector(s);let theta0=Math.PI/4,L=1,g=9.81,t=0,playing=true,last=performance.now(),drag=false,origin={x:0,y:0},rope=0;
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  // 完全楕円積分 K(k) は算術幾何平均 (AGM) で計算する。
+  function ellipK(k){let a=1,b=Math.sqrt(1-k*k);for(let i=0;i<12;i++){const n=(a+b)/2,d=Math.sqrt(a*b);a=n;b=d}return Math.PI/(2*a)}
+  function exactAngle(time){const k=Math.sin(Math.abs(theta0)/2);if(k<1e-8)return theta0*Math.cos(Math.sqrt(g/L)*time);const K=ellipK(k),w=Math.sqrt(g/L);const u=K-w*time;const sn=jacobiSn(u,k);return Math.sign(theta0)*2*Math.asin(clamp(k*sn,-1,1))}
+  // AGM descent で Jacobi sn(u|m) を評価する。母数は m=k²。
+  function jacobiSn(u,k){
+    const m=k*k;if(m<1e-14)return Math.sin(u);
+    let a=[1],c=[k],b=Math.sqrt(1-m),n=0;
+    for(;n<16&&Math.abs(c[n]/a[n])>1e-10;n++){a[n+1]=(a[n]+b)/2;c[n+1]=(a[n]-b)/2;b=Math.sqrt(a[n]*b)}
+    let phi=Math.pow(2,n)*a[n]*u;
+    for(let j=n;j>0;j--){const s=c[j]*Math.sin(phi)/a[j];phi=(Math.asin(clamp(s,-1,1))+phi)/2}
+    return Math.sin(phi)
+  }
+  // CSS上のサイズと画面ピクセル密度を合わせ、高密度画面でも鮮明に描く。
+  function setupCanvas(el,context){const r=el.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(el.width!==w||el.height!==h){el.width=w;el.height=h}context.setTransform(dpr,0,0,dpr,0,0);return {w:r.width,h:r.height}}
+  // 現在の厳密解と微小振動近似を、振り子の位置として描画する。
+  function drawScene(){const {w,h}=setupCanvas(scene,ctx);ctx.clearRect(0,0,w,h);origin={x:w/2,y:h*.52};rope=Math.min(h*.22,w*.28)*(L/1.5+.66);const a=exactAngle(t),x=origin.x+rope*Math.sin(a),y=origin.y+rope*Math.cos(a);
+    // Show the arc swept by the chosen initial angle, including positions near the top.
+    ctx.save();ctx.strokeStyle='#263a52';ctx.lineWidth=1;ctx.beginPath();ctx.arc(origin.x,origin.y,rope,Math.PI/2-Math.abs(theta0),Math.PI/2+Math.abs(theta0));ctx.stroke();ctx.restore();
+    ctx.strokeStyle='#5b6e83';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(origin.x,origin.y);ctx.lineTo(x,y);ctx.stroke();
+    ctx.fillStyle='#72869a';ctx.beginPath();ctx.arc(origin.x,origin.y,5,0,Math.PI*2);ctx.fill();
+    const grad=ctx.createRadialGradient(x-7,y-8,2,x,y,22);grad.addColorStop(0,'#d6ffff');grad.addColorStop(.25,'#62d8e8');grad.addColorStop(1,'#1a8498');ctx.fillStyle=grad;ctx.shadowColor='#57d8e8a0';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle='#62d8e877';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.stroke();
+    const approxAngle=theta0*Math.cos(Math.sqrt(g/L)*t),ax=origin.x+rope*Math.sin(approxAngle),ay=origin.y+rope*Math.cos(approxAngle);
+    ctx.save();ctx.strokeStyle='#ffbd6970';ctx.lineWidth=1.5;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(origin.x,origin.y);ctx.lineTo(ax,ay);ctx.stroke();ctx.setLineDash([]);
+    ctx.shadowColor='#ffbd69aa';ctx.shadowBlur=14;ctx.fillStyle='#ffbd69';ctx.beginPath();ctx.arc(ax,ay,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffe0ad';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ax,ay,11,0,Math.PI*2);ctx.stroke();ctx.restore();
+    // small equilibrium marker
+    ctx.strokeStyle='#60728766';ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(origin.x,origin.y+rope);ctx.lineTo(origin.x,origin.y+rope+20);ctx.stroke();ctx.setLineDash([]);
+    $('#angleRead').textContent=(theta0*180/Math.PI).toFixed(1)+'°';$('#timeRead').textContent=t.toFixed(2)+' s';
+  }
+  // 1.5周期分の角度グラフを描き、理論周期も更新する。
+  function drawChart(){const {w,h}=setupCanvas(chart,cx);cx.clearRect(0,0,w,h);const pad={l:44,r:12,t:12,b:25},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;const k=Math.sin(Math.abs(theta0)/2),period=4*Math.sqrt(L/g)*ellipK(k),span=Math.max(period*1.5,4);const ymax=Math.max(60,Math.ceil((Math.abs(theta0)*180/Math.PI*1.18)/20)*20);const X=q=>pad.l+q/span*pw,Y=v=>pad.t+(ymax-v)/(2*ymax)*ph;
+    cx.font='10px ui-monospace,monospace';cx.textAlign='right';cx.textBaseline='middle';cx.fillStyle='#8295ab';for(let deg=-ymax;deg<=ymax;deg+=ymax/2){const yy=Y(deg);cx.strokeStyle=deg===0?'#44566d':'#25354a';cx.lineWidth=1;cx.beginPath();cx.moveTo(pad.l,yy);cx.lineTo(w-pad.r,yy);cx.stroke();cx.fillText(String(Math.round(deg)),pad.l-8,yy)}
+    cx.textAlign='center';cx.textBaseline='top';for(let i=0;i<=4;i++){const sec=span*i/4,xx=X(sec);cx.strokeStyle='#26364b';cx.beginPath();cx.moveTo(xx,pad.t);cx.lineTo(xx,h-pad.b);cx.stroke();cx.fillStyle='#8295ab';cx.fillText(sec.toFixed(1),xx,h-pad.b+7)}
+    const omega=Math.sqrt(g/L);function trace(color,dash,fn){cx.beginPath();cx.strokeStyle=color;cx.lineWidth=2;cx.setLineDash(dash);for(let i=0;i<=Math.ceil(pw);i++){const s=span*i/pw,v=fn(s)*180/Math.PI;if(i===0)cx.moveTo(X(s),Y(v));else cx.lineTo(X(s),Y(v))}cx.stroke();cx.setLineDash([])}
+    trace('#62d8e8',[],exactAngle);trace('#ffbd69',[6,5],s=>theta0*Math.cos(omega*s));
+    const periodExact=4*Math.sqrt(L/g)*ellipK(k),periodSmall=2*Math.PI*Math.sqrt(L/g);$('#periodExact').textContent=periodExact.toFixed(3)+' s';$('#periodApprox').textContent=periodSmall.toFixed(3)+' s';
+  }
+  // アニメーションループ。ドラッグ中と一時停止中は時間を進めない。
+  function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing&&!drag)t+=dt;drawScene();drawChart();requestAnimationFrame(frame)}
+  function setFromPointer(e){const r=scene.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;const dx=px-origin.x,dy=py-origin.y,limit=Math.PI-.5*Math.PI/180;if(Math.hypot(dx,dy)>16){theta0=clamp(Math.atan2(dx,dy),-limit,limit);t=0}}
+  scene.addEventListener('pointerdown',e=>{drag=true;scene.setPointerCapture(e.pointerId);setFromPointer(e)});scene.addEventListener('pointermove',e=>{if(drag)setFromPointer(e)});scene.addEventListener('pointerup',()=>{drag=false});scene.addEventListener('pointercancel',()=>drag=false);
+  $('#length').addEventListener('input',e=>{L=+e.target.value;$('#lengthOut').textContent=L.toFixed(2)+' m'});$('#gravity').addEventListener('input',e=>{g=+e.target.value;$('#gravityOut').textContent=g.toFixed(2)+' m/s²'});
+  $('#play').addEventListener('click',e=>{playing=!playing;e.currentTarget.textContent=playing?'Ⅱ　一時停止':'▶　再生'});$('#reset').addEventListener('click',()=>{theta0=Math.PI/4;t=0;playing=true;$('#play').textContent='Ⅱ　一時停止'});
+  // 対称な上向き枝を表示する。端点間隔は d/L = 2E(k)/K(k) - 1 で決まる。
+  const rodCanvas=$('#rodScene'),rctx=rodCanvas.getContext('2d');let rodLength=1.8,rodGap=.72,rodCurve=[],rodDrag=false,rodParams=[0,0,0,0];
+  // Jacobi sn/cn を AGM descent で評価する。k は母数の平方根、m=k²。
+  function jacobi(u,k){const m=k*k,a=[1],c=[k];let b=Math.sqrt(1-m),n=0;for(;n<18&&Math.abs(c[n]/a[n])>1e-12;n++){a[n+1]=(a[n]+b)/2;c[n+1]=(a[n]-b)/2;b=Math.sqrt(a[n]*b)}let phi=Math.pow(2,n)*a[n]*u;for(let j=n;j>0;j--)phi=(Math.asin(clamp(c[j]*Math.sin(phi)/a[j],-1,1))+phi)/2;return {sn:Math.sin(phi),cn:Math.cos(phi)}}
+  // Carlson RF: symmetric integral of the first kind, evaluated by duplication.
+  function carlsonRF(x,y,z){for(let i=0;i<40;i++){const mu=(x+y+z)/3,dx=(mu-x)/mu,dy=(mu-y)/mu,dz=(mu-z)/mu;if(Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz))<.0025){const e2=dx*dy-dz*dz,e3=dx*dy*dz;return (1+(e2/24-.1-3*e3/44)*e2+e3/14)/Math.sqrt(mu)}const sx=Math.sqrt(x),sy=Math.sqrt(y),sz=Math.sqrt(z),lam=sx*(sy+sz)+sy*sz;x=(x+lam)/4;y=(y+lam)/4;z=(z+lam)/4}return NaN}
+  // Carlson RD: symmetric integral of the second kind, evaluated by duplication.
+  function carlsonRD(x,y,z){let sum=0,fac=1;for(let i=0;i<40;i++){const mu=(x+y+3*z)/5,dx=(mu-x)/mu,dy=(mu-y)/mu,dz=(mu-z)/mu;if(Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz))<.0015){const ea=dx*dy,eb=dz*dz,ec=ea-eb,ed=ea-6*eb,ee=ed+2*ec;return 3*sum+fac*(1+ed*(-3/14+9*ed/88-9*dz*ee/52)+dz*(ee/6+dz*(-9*ec/22+dz*3*ea/26)))/(mu*Math.sqrt(mu))}const sx=Math.sqrt(x),sy=Math.sqrt(y),sz=Math.sqrt(z),lam=sx*(sy+sz)+sy*sz;sum+=fac/(sz*(z+lam));fac/=4;x=(x+lam)/4;y=(y+lam)/4;z=(z+lam)/4}return NaN}
+  // Complete E(k) from Carlson forms; no quadrature is used.
+  function ellipE(k){const m=k*k;return carlsonRF(0,1-m,1)-m*carlsonRD(0,1-m,1)/3}
+  // Jacobi epsilon ℰ(u,k)=∫dn² du. Reduce by its 2K quasi-period,
+  // then evaluate the incomplete E with Carlson RF/RD.
+  function jacobiEpsilon(u,k){const K=ellipK(k),m=k*k,n=Math.floor((u+K)/(2*K)),v=u-2*n*K,j=jacobi(v,k),phi=Math.atan2(j.sn,j.cn),s=Math.sin(phi),c=Math.cos(phi),q=1-m*s*s;const incomplete=s*carlsonRF(c*c,q,1)-m*s*s*s*carlsonRD(c*c,q,1)/3;return 2*n*ellipE(k)+incomplete}
+  // p=[α,logit(k),u₀,log(a)]。sn と epsilon を使った閉形式で中心線座標を求める。
+  function rodShape(p,keep=false){
+    const [alpha,lk,u0,la]=p,k=1/(1+Math.exp(-lk)),a=Math.exp(la),n=96;
+    const j0=jacobi(u0,k),e0=jacobiEpsilon(u0,k);
+    const positionAt=u=>{const j=jacobi(u,k),de=jacobiEpsilon(u,k)-e0,du=u-u0,dc=j.cn-j0.cn;return [(Math.cos(alpha)*(2*de-du)+2*k*Math.sin(alpha)*dc)/a,(Math.sin(alpha)*(2*de-du)-2*k*Math.cos(alpha)*dc)/a]};
+    const u1=u0+a*rodLength,end=positionAt(u1),j1=jacobi(u1,k),theta0=alpha+2*Math.asin(clamp(k*j0.sn,-1,1)),theta1=alpha+2*Math.asin(clamp(k*j1.sn,-1,1)),pts=[];
+    // 探索中は先端だけを計算する。最終描画時だけ棒に沿って点をサンプルする。
+    if(keep){pts.push([0,0]);for(let i=1;i<=n;i++)pts.push(positionAt(u0+a*rodLength*i/n))}
+    return {end,theta0,theta1,pts}
+  }
+  // 上向き対称解では u₀=0, α=0, a=4K/L。k を二分法で求める。
+  function solveRod(){const target=rodGap/rodLength;let lo=1e-8,hi=.9999;for(let i=0;i<60;i++){const k=(lo+hi)/2,ratio=2*ellipE(k)/ellipK(k)-1;if(ratio>target)lo=k;else hi=k}const k=(lo+hi)/2,K=ellipK(k);rodParams=[0,Math.log(k/(1-k)),0,Math.log(4*K/rodLength)];rodCurve=rodShape(rodParams,true).pts}
+  // 画面上の棒、固定端、ドラッグ可能な自由端を描く。
+  // 表示倍率は最大長を基準にした倍率の2倍に固定する。
+  // d/L が小さい場合も含む上向き枝の包絡に余裕を取り、始点を左へ寄せる。
+  function rodView(w,h){const maxL=Number(document.getElementById("rodLength").max),scale=2*Math.min(w*.9/(.999*maxL),h*.82/(.5*maxL));return {scale,base:{x:w*.05,y:h*.92}}}
+  function drawRod(){const {w,h}=setupCanvas(rodCanvas,rctx);if(!w||!h)return;solveRod();rctx.clearRect(0,0,w,h);const {scale,base}=rodView(w,h),point=s=>({x:base.x+s[0]*scale,y:base.y-s[1]*scale}),tip=point([rodGap,0]);rctx.strokeStyle='#354962';rctx.setLineDash([4,5]);rctx.beginPath();rctx.moveTo(base.x,base.y);rctx.lineTo(tip.x,tip.y);rctx.stroke();rctx.setLineDash([]);rctx.lineWidth=6;rctx.lineCap='round';rctx.strokeStyle='#62d8e8';rctx.shadowColor='#62d8e866';rctx.shadowBlur=12;rctx.beginPath();rodCurve.forEach((s,i)=>{const q=point(s);i?rctx.lineTo(q.x,q.y):rctx.moveTo(q.x,q.y)});rctx.stroke();rctx.shadowBlur=0;rctx.fillStyle='#7890a8';rctx.beginPath();rctx.arc(base.x,base.y,8,0,Math.PI*2);rctx.fill();rctx.fillStyle='#ffbd69';rctx.beginPath();rctx.arc(tip.x,tip.y,11,0,Math.PI*2);rctx.fill();rctx.strokeStyle='#ffe0ad';rctx.lineWidth=2;rctx.beginPath();rctx.arc(tip.x,tip.y,16,0,Math.PI*2);rctx.stroke();$('#rodStats').textContent=`d = ${rodGap.toFixed(2)} m · θ(0) = θ(L) = 0`}
+  // Pointer Events はマウスとタッチの両方を扱う。座標を棒の長さで正規化する。
+  function rodPointerX(e){const r=rodCanvas.getBoundingClientRect(),{scale,base}=rodView(r.width,r.height);return (e.clientX-r.left-base.x)/scale}
+  function setRodGap(e){rodGap=clamp(rodPointerX(e), .01 * rodLength, .999 * rodLength);drawRod()}
+  rodCanvas.addEventListener('pointerdown',e=>{const r=rodCanvas.getBoundingClientRect(),{scale,base}=rodView(r.width,r.height),tipX=r.left+base.x+rodGap*scale,tipY=r.top+base.y;if(Math.hypot(e.clientX-tipX,e.clientY-tipY)>24)return;rodDrag=true;rodCanvas.setPointerCapture(e.pointerId);setRodGap(e)});rodCanvas.addEventListener('pointermove',e=>{if(rodDrag)setRodGap(e)});rodCanvas.addEventListener('pointerup',()=>rodDrag=false);rodCanvas.addEventListener('pointercancel',()=>rodDrag=false);$('#rodLength').addEventListener('input',e=>{rodLength=+e.target.value;rodGap=Math.min(rodGap,.999*rodLength);$('#rodLengthOut').textContent=rodLength.toFixed(2)+' m';drawRod()});
+  // KdVの1ソリトン。u(x,t)を解析式から直接評価し、PDEの時間積分はしない。
+  const kdvCanvas=$('#kdvScene'),kctx=kdvCanvas.getContext('2d');let kdvMode='soliton',kdvC=1,kdvM=.8,kdvQ=.8,kdvA=.5,kdvX0=0,kdvTime=0,kdvPlaying=true,kdvLast=performance.now(),kdvDrag=false;
+  function kdvVelocity(){return kdvMode==='soliton'?kdvC:6*kdvA+4*(2*kdvM-1)*kdvQ*kdvQ}
+  function kdvPeak(){return kdvMode==='soliton'?kdvC/2:kdvA+2*kdvM*kdvQ*kdvQ}
+  // 各点で閉形式を直接評価する。cnoidal wave はJacobi cn²、時間発展は平行移動のみ。
+  function kdvValue(x){const xi=x-kdvX0-kdvVelocity()*kdvTime;if(kdvMode==='soliton'){const z=Math.sqrt(kdvC)*xi/2,e=Math.exp(-Math.abs(z)),sech=2*e/(1+e*e);return kdvC*sech*sech/2}const cn=jacobi(kdvQ*xi,Math.sqrt(kdvM)).cn;return kdvA+2*kdvM*kdvQ*kdvQ*cn*cn}
+  function drawKdv(){const {w,h}=setupCanvas(kdvCanvas,kctx);if(!w||!h)return;kctx.clearRect(0,0,w,h);const pad={l:48,r:18,t:55,b:34},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b,xmin=-10,xmax=10,ymin=kdvMode==='soliton'?0:Math.min(0,kdvA-.15),ymax=Math.max(2.2,kdvPeak()*1.15),X=x=>pad.l+(x-xmin)/(xmax-xmin)*pw,Y=y=>pad.t+(ymax-y)/(ymax-ymin)*ph;
+    // 目盛りと基準線。
+    kctx.font='11px ui-monospace,monospace';kctx.textAlign='center';kctx.textBaseline='top';kctx.fillStyle='#8295ab';for(let x=-10;x<=10;x+=2){const px=X(x);kctx.strokeStyle='#26364b';kctx.beginPath();kctx.moveTo(px,pad.t);kctx.lineTo(px,h-pad.b);kctx.stroke();kctx.fillText(String(x),px,h-pad.b+8)}kctx.strokeStyle='#53677f';kctx.beginPath();kctx.moveTo(pad.l,Y(0));kctx.lineTo(w-pad.r,Y(0));kctx.stroke();
+    // 解析式を空間方向にサンプルして波形を描く。
+    kctx.beginPath();kctx.lineWidth=3;kctx.strokeStyle='#62d8e8';for(let i=0;i<=pw;i++){const x=xmin+(xmax-xmin)*i/pw,y=kdvValue(x);if(i===0)kctx.moveTo(X(x),Y(y));else kctx.lineTo(X(x),Y(y))}kctx.stroke();
+    const center=kdvX0+kdvVelocity()*kdvTime,peak=kdvPeak();if(center>=xmin&&center<=xmax){kctx.fillStyle='#ffbd69';kctx.beginPath();kctx.arc(X(center),Y(peak),6,0,Math.PI*2);kctx.fill()}$('#kdvTimeRead').textContent=kdvTime.toFixed(2);$('#kdvCenterRead').textContent=center.toFixed(2);$('#kdvAmpRead').textContent=peak.toFixed(2);$('#kdvViewLabel').textContent=kdvMode==='soliton'?'KORTEWEG–DE VRIES · ONE SOLITON':'KORTEWEG–DE VRIES · CNOIDAL WAVE';$('#kdvEquation').textContent=kdvMode==='soliton'?'u = (c/2) sech²[(√c/2)(x − ct − x₀)]':`u = A + 2mq² cn²(q[x − vt − x₀] | m),  v = ${kdvVelocity().toFixed(2)}`
+  }
+  function kdvFrame(now){const dt=Math.min(.05,(now-kdvLast)/1000);kdvLast=now;if(!$('#kdv-view').classList.contains('hidden')){if(kdvPlaying&&!kdvDrag)kdvTime+=dt;drawKdv()}requestAnimationFrame(kdvFrame)}
+  function setKdvCenter(e){const r=kdvCanvas.getBoundingClientRect(),pad={l:48,r:18},x=-10+(e.clientX-r.left-pad.l)/(r.width-pad.l-pad.r)*20;kdvX0=clamp(x,-9,9);kdvTime=0;drawKdv()}
+  kdvCanvas.addEventListener('pointerdown',e=>{kdvDrag=true;kdvCanvas.setPointerCapture(e.pointerId);setKdvCenter(e)});kdvCanvas.addEventListener('pointermove',e=>{if(kdvDrag)setKdvCenter(e)});kdvCanvas.addEventListener('pointerup',()=>kdvDrag=false);kdvCanvas.addEventListener('pointercancel',()=>kdvDrag=false);
+  $('#kdvSpeed').addEventListener('input',e=>{kdvC=+e.target.value;$('#kdvSpeedOut').textContent=kdvC.toFixed(2);drawKdv()});
+  $('#kdvModulus').addEventListener('input',e=>{kdvM=+e.target.value;$('#kdvModulusOut').textContent=kdvM.toFixed(2);drawKdv()});
+  $('#kdvWaveNumber').addEventListener('input',e=>{kdvQ=+e.target.value;$('#kdvWaveNumberOut').textContent=kdvQ.toFixed(2);drawKdv()});
+  $('#kdvMean').addEventListener('input',e=>{kdvA=+e.target.value;$('#kdvMeanOut').textContent=kdvA.toFixed(2);drawKdv()});
+  function setKdvMode(mode){kdvMode=mode;kdvTime=0;const soliton=mode==='soliton';$('#kdvSolitonControls').classList.toggle('hidden',!soliton);$('#kdvCnoidControls').classList.toggle('hidden',soliton);$('#kdvSolitonMode').classList.toggle('primary',soliton);$('#kdvCnoidMode').classList.toggle('primary',!soliton);$('#kdvSolitonMode').setAttribute('aria-pressed',String(soliton));$('#kdvCnoidMode').setAttribute('aria-pressed',String(!soliton));drawKdv()}
+  $('#kdvSolitonMode').addEventListener('click',()=>setKdvMode('soliton'));$('#kdvCnoidMode').addEventListener('click',()=>setKdvMode('cnoidal'));
+  $('#kdvPlay').addEventListener('click',e=>{kdvPlaying=!kdvPlaying;e.currentTarget.textContent=kdvPlaying?'Ⅱ　一時停止':'▶　再生'});$('#kdvReset').addEventListener('click',()=>{kdvTime=0;kdvX0=0;kdvPlaying=true;$('#kdvPlay').textContent='Ⅱ　一時停止';drawKdv()});
+  window.addEventListener('resize',()=>{drawScene();drawChart();if(!$('#rod-view').classList.contains('hidden'))drawRod();if(!$('#kdv-view').classList.contains('hidden'))drawKdv()});requestAnimationFrame(frame);requestAnimationFrame(kdvFrame);
+})();
+</script>
+</body></html>
